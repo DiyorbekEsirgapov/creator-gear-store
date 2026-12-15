@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Order history | Creator Gear Store{% endblock %}
+
+{% block content %}
+<main class="container py-4">
+    <h1 class="h3 mb-3">Order history</h1>
+    {% for order in orders %}
+        <article class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">Demo order #{{ order.id }}</h2>
+                <p class="small text-body-secondary">{{ order.created_at.strftime('%Y-%m-%d') }}</p>
+                <ul class="list-group list-group-flush mb-2">
+                    {% for item in order.items %}
+                        <li class="list-group-item px-0">
+                            {{ item.product_name }} × {{ item.quantity }}
+                            <span class="text-body-secondary">({{ '{:,}'.format(item.unit_price_uzs) }} UZS each)</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="fw-semibold mb-0">Total: {{ '{:,}'.format(order.total_uzs) }} UZS</p>
+            </div>
+        </article>
+    {% else %}
+        <p>You have no orders yet.</p>
+    {% endfor %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('products.catalogue') }}">Back to catalogue</a>
+</main>
+{% endblock %}

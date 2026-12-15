@@ -1,13 +1,19 @@
-import { fetchProducts, formatPrice, readCart, setCartQuantity } from './store.js';
+import { fetchProducts, formatPrice, readCart, removeOrderedItems, setCartQuantity } from './store.js';
 
 const cartPage = document.querySelector('#cart');
 const items = document.querySelector('#cart-items');
 const statusMessage = document.querySelector('#cart-status');
 const total = document.querySelector('#cart-total');
 const itemTemplate = document.querySelector('#cart-item');
+const placeOrder = document.querySelector('#place-order');
+const checkoutStatus = document.querySelector('#checkout-status');
 let products;
+let submitting = false;
 
 function updateSummary(cart) {
+    if (placeOrder) {
+        placeOrder.disabled = submitting || cart.size === 0;
+    }
     total.hidden = !products || cart.size === 0;
     if (cart.size === 0) {
         statusMessage.textContent = 'Your cart is empty.';
@@ -102,5 +108,52 @@ async function loadCart() {
     }
     renderCart(cart);
 }
+
+async function checkout() {
+    if (submitting) {
+        return;
+    }
+    submitting = true;
+    placeOrder.disabled = true;
+    checkoutStatus.textContent = 'Placing demo order…';
+    let cart;
+    try {
+        cart = readCart();
+        const response = await fetch(placeOrder.dataset.url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': placeOrder.dataset.csrf
+            },
+            body: JSON.stringify({
+                items: Array.from(cart, ([product_id, quantity]) => ({ product_id, quantity }))
+            })
+        });
+        const result = await response.json().catch(() => null);
+        if (response.status !== 201) {
+            throw new Error(result?.error || 'Could not place the demo order.');
+        }
+        if (!Number.isInteger(result?.id)) {
+            throw new Error('Could not confirm the order. Check your order history before trying again.');
+        }
+    } catch (error) {
+        checkoutStatus.textContent = error instanceof TypeError
+            ? 'Could not confirm the order. Check your order history before trying again.'
+            : error.message;
+        submitting = false;
+        placeOrder.disabled = !cart?.size;
+        return;
+    }
+
+    try {
+        removeOrderedItems(cart);
+    } catch {
+        checkoutStatus.textContent = 'Order saved, but this browser could not clear the cart. See Orders.';
+        return;
+    }
+    location.assign(placeOrder.dataset.historyUrl);
+}
+
+placeOrder?.addEventListener('click', checkout);
 
 loadCart();

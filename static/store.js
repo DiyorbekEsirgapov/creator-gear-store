@@ -42,3 +42,16 @@ export function setCartQuantity(id, quantity) {
     localStorage.setItem(cartKey, JSON.stringify(Object.fromEntries(cart)));
     return cart;
 }
+
+export function removeOrderedItems(ordered) {
+    const cart = readCart();
+    for (const [id, quantity] of ordered) {
+        const remaining = (cart.get(id) ?? 0) - quantity;
+        if (remaining > 0) {
+            cart.set(id, remaining);
+        } else {
+            cart.delete(id);
+        }
+    }
+    localStorage.setItem(cartKey, JSON.stringify(Object.fromEntries(cart)));
+}

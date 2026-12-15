@@ -14,9 +14,10 @@
             </div>
         </div>
         <p id="catalogue-status" class="text-body-secondary" role="status">Loading products…</p>
-        <div id="cart-feedback" role="status"></div>
+        <div id="cart-feedback" class="visually-hidden" role="status"></div>
+        <p id="cart-error" class="text-danger" role="alert" hidden></p>
         <div id="product-grid" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
-             data-products-url="{{ url_for('products') }}"></div>
+             data-products-url="{{ url_for('products.products') }}"></div>
     </main>
 
     <template id="product-card">
@@ -27,6 +28,16 @@
                     <h2 class="h5 card-title" data-name></h2>
                     <p class="card-text fw-semibold" data-price></p>
                     <button class="btn btn-primary btn-sm" type="button" data-add>Add to cart</button>
+                    <div data-cart-controls hidden>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Quantity">
+                                <button class="btn btn-outline-secondary" type="button" data-minus>−</button>
+                                <span class="btn btn-outline-secondary pe-none" data-quantity></span>
+                                <button class="btn btn-outline-secondary" type="button" data-plus>+</button>
+                            </div>
+                            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('orders.cart') }}">View cart</a>
+                        </div>
+                    </div>
                 </div>
             </article>
         </div>

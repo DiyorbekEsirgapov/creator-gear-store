@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Manage products | Creator Gear Store{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='admin-products.js') }}" defer></script>
+{% endblock %}
+
+{% macro product_form(url, product=none) %}
+    <form class="row g-2 align-items-end" data-product-url="{{ url }}" data-method="{{ 'PUT' if product else 'POST' }}">
+        <label class="col-lg form-label mb-0">Name
+            <input class="form-control form-control-sm" name="name" maxlength="120"
+                   value="{{ product.name if product else '' }}" required>
+        </label>
+        <div class="col-lg">
+            <label class="form-label mb-0 w-100">Category
+                <select class="form-select form-select-sm" name="category" required>
+                    {% if not product %}<option value="" disabled selected>Select a category</option>{% endif %}
+                    {% for category in categories %}
+                        <option value="saved:{{ category.name }}"
+                                {% if product and product.category.strip().casefold() == category.key %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                    <option value="new">Create new category…</option>
+                </select>
+            </label>
+        </div>
+        <div class="col-lg" data-new-category hidden>
+            <label class="form-label mb-0 w-100">New category name
+                <input class="form-control form-control-sm" name="new_category" maxlength="80" disabled>
+            </label>
+        </div>
+        <label class="col-lg form-label mb-0">Price (UZS)
+            <input class="form-control form-control-sm" name="price_uzs" type="number" min="0"
+                   max="2147483647" step="1" value="{{ product.price_uzs if product else '' }}" required>
+        </label>
+        <div class="col-lg-auto">
+            <button class="btn btn-primary btn-sm" type="submit">{{ 'Save' if product else 'Create' }}</button>
+            {% if product %}
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-cancel>Cancel</button>
+            {% endif %}
+        </div>
+        <p class="col-12 mb-0 text-danger" role="alert" hidden></p>
+    </form>
+{% endmacro %}
+
+{% block content %}
+<main class="container py-4" id="admin-products" data-csrf="{{ csrf_token() }}">
+    <h1 class="h3 mb-3">Manage products</h1>
+    <section class="card card-body mb-4">
+        <h2 class="h5">New product</h2>
+        {{ product_form(url_for('products.create_product')) }}
+    </section>
+    <h2 class="h5">Products</h2>
+    <ul class="list-group">
+        {% for product in products %}
+            {% set update_url = url_for('products.update_product', product_id=product.id) %}
+            <li class="list-group-item" data-product-row>
+                <div data-product-summary>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <span class="fw-semibold">{{ product.name }}</span>
+                            <span class="text-body-secondary">{{ product.category }} · {{ '{:,}'.format(product.price_uzs) }} UZS</span>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-secondary btn-sm" type="button" data-edit>Edit</button>
+                            <button class="btn btn-outline-danger btn-sm" type="button"
+                                    data-delete data-product-url="{{ update_url }}">Delete</button>
+                        </div>
+                    </div>
+                    <p class="mt-2 mb-0 text-danger" role="alert" hidden></p>
+                </div>
+                <div data-product-editor hidden>{{ product_form(update_url, product) }}</div>
+            </li>
+        {% else %}
+            <li class="list-group-item">No products yet.</li>
+        {% endfor %}
+    </ul>
+</main>
+{% endblock %}

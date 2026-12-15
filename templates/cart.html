@@ -5,12 +5,22 @@
 {% endblock %}
 
 {% block content %}
-    <main class="container py-4" id="cart" data-products-url="{{ url_for('products') }}">
+    <main class="container py-4" id="cart" data-products-url="{{ url_for('products.products') }}">
         <h1 class="h3 mb-3">Cart</h1>
         <p id="cart-status" role="status"></p>
         <ul id="cart-items" class="list-group mb-3"></ul>
         <p id="cart-total" class="fw-semibold" aria-live="polite" hidden></p>
-        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('catalogue') }}">Back to catalogue</a>
+        <div class="d-flex flex-wrap gap-2">
+            {% if g.account %}
+                <button id="place-order" class="btn btn-primary btn-sm" type="button" disabled
+                        data-url="{{ url_for('orders.create_order') }}" data-csrf="{{ csrf_token() }}"
+                        data-history-url="{{ url_for('orders.order_history') }}">Place demo order</button>
+            {% else %}
+                <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Log in to place a demo order</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('products.catalogue') }}">Back to catalogue</a>
+        </div>
+        <p id="checkout-status" class="mt-2 mb-0" role="status"></p>
     </main>
 
     <template id="cart-item">
