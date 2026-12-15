@@ -14,7 +14,7 @@
             {% if g.account %}
                 <button id="place-order" class="btn btn-primary btn-sm" type="button" disabled
                         data-url="{{ url_for('orders.create_order') }}" data-csrf="{{ csrf_token() }}"
-                        data-history-url="{{ url_for('orders.order_history') }}">Place demo order</button>
+                        data-history-url="{{ url_for('orders.order_history') }}">Place order</button>
             {% else %}
                 <a class="btn btn-primary btn-sm" href="{{ url_for('auth.login') }}">Log in to place a demo order</a>
             {% endif %}
